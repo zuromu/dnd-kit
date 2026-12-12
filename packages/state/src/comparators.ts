@@ -36,6 +36,38 @@ export function deepEqual<T>(a: T, b: T): boolean {
   }
 
   if (typeof a === 'object' && typeof b === 'object') {
+    const aTag = Object.prototype.toString.call(a);
+    const bTag = Object.prototype.toString.call(b);
+
+    if (aTag !== bTag) return false;
+
+    if (aTag === '[object Date]') {
+      const aDate = a as unknown as Date;
+      const bDate = b as unknown as Date;
+      return Object.is(aDate.getTime(), bDate.getTime());
+    }
+
+    if (aTag === '[object RegExp]') {
+      const aRegExp = a as unknown as RegExp;
+      const bRegExp = b as unknown as RegExp;
+      return (
+        aRegExp.source === bRegExp.source && aRegExp.flags === bRegExp.flags
+      );
+    }
+
+    if (aTag === '[object Map]') {
+      const aMap = a as unknown as Map<unknown, unknown>;
+      const bMap = b as unknown as Map<unknown, unknown>;
+
+      if (aMap.size !== bMap.size) return false;
+
+      for (const [key, value] of aMap) {
+        if (!bMap.has(key) || !deepEqual(value, bMap.get(key))) return false;
+      }
+
+      return true;
+    }
+
     const aKeys = Object.keys(a);
     const bKeys = Object.keys(b);
     if (aKeys.length !== bKeys.length) return false;

@@ -42,4 +42,39 @@ describe('deepEqual', () => {
   it('should detect differing values when only some keys match', () => {
     expect(deepEqual({a: 1, b: 1}, {a: 1, b: 2})).toBe(false);
   });
+
+  it('should compare dates by value', () => {
+    expect(deepEqual(new Date(0), new Date(0))).toBe(true);
+    expect(deepEqual(new Date(0), new Date(1000))).toBe(false);
+  });
+
+  it('should compare maps deeply', () => {
+    expect(deepEqual(new Map([['a', 1]]), new Map([['a', 1]]))).toBe(true);
+    expect(deepEqual(new Map([['a', {b: 2}]]), new Map([['a', {b: 2}]]))).toBe(
+      true
+    );
+    expect(deepEqual(new Map([['a', 1]]), new Map([['a', 2]]))).toBe(false);
+    expect(
+      deepEqual(
+        new Map([['a', 1]]),
+        new Map([
+          ['a', 1],
+          ['b', 2],
+        ])
+      )
+    ).toBe(false);
+  });
+
+  it('should compare regexps by source and flags', () => {
+    expect(deepEqual(/a/g, /a/g)).toBe(true);
+    expect(deepEqual(/a/g, /a/i)).toBe(false);
+    expect(deepEqual(/a/, /b/)).toBe(false);
+  });
+
+  it('should not compare values of different types as equal', () => {
+    expect(deepEqual(new Set([1]), {})).toBe(false);
+    expect(deepEqual(new Date(0), {})).toBe(false);
+    expect(deepEqual(new Date(0), new Map())).toBe(false);
+    expect(deepEqual(new Map(), {})).toBe(false);
+  });
 });
